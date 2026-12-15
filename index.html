@@ -1138,37 +1138,63 @@
     }
 
     function parseOcrText(txt) {
-      var clean = txt.replace(/[\r\n]+/g, ' ');
+      var rawLines = String(txt || '').split(/[\r\n]+/).map(function(l) {
+        return l.replace(/\s+/g, ' ').trim();
+      }).filter(function(l) { return l.length > 0; });
+
+      var clean = rawLines.join(' ');
       var resultBox = document.getElementById('ocrResultBox');
       var foundSo = '', foundModel = '', foundIu = '';
 
-      var soMatch = clean.match(/\b(3[0O]{2}\s*[\dO\s\-]{5,8})\b/i);
-      if (soMatch) {
-        var cand = soMatch[1].toUpperCase().replace(/O/g, '0').replace(/[\s\-]/g, '');
-        if (cand.length >= 7 && cand.length <= 9) {
-          foundSo = cand;
-          document.getElementById('shopOrder').value = foundSo;
+      // 1. Detect 8-digit Shop Order (300XXXXX)
+      var soLineIdx = -1;
+      for (var i = 0; i < rawLines.length; i++) {
+        var lineSo = rawLines[i].match(/\b(3[0O]{2}\s*[\dO\s\-]{5,8})\b/i) || rawLines[i].match(/\b(3\d{7})\b/);
+        if (lineSo) {
+          var candLine = lineSo[1].toUpperCase().replace(/O/g, '0').replace(/[\s\-]/g, '');
+          if (candLine.length >= 7 && candLine.length <= 9) {
+            foundSo = candLine;
+            soLineIdx = i;
+            break;
+          }
         }
       }
       if (!foundSo) {
         var mSo = clean.match(/\b(3\d{7})\b/) || clean.match(/\b(\d{8})\b/);
-        if (mSo) {
-          foundSo = mSo[1];
-          document.getElementById('shopOrder').value = foundSo;
+        if (mSo) foundSo = mSo[1];
+      }
+
+      // 2. Tag layout: Line after S.O. = Model, Next line = IU (before START DATE / BASE PART / LOCATION)
+      var stopRe = /(?:START\s*DATE|BASE\s*PART|LOCATION|ASLY)/i;
+      if (soLineIdx !== -1) {
+        var afterSo = [];
+        for (var j = soLineIdx + 1; j < rawLines.length; j++) {
+          if (stopRe.test(rawLines[j])) break;
+          if (rawLines[j].length >= 2) afterSo.push(rawLines[j]);
+        }
+        if (afterSo.length >= 1) foundModel = afterSo[0];
+        if (afterSo.length >= 2) foundIu = afterSo[1];
+      }
+
+      // 3. Fallback regexes (for Q-PET eVP, Q-Series, N-Series, A970, A-970, QP970, QP 970/580, B460)
+      if (!foundModel) {
+        var modelMatch = clean.match(/\b((?:Q[\s\-]*PET(?:\s+eVP)?|N[\s\-]*(?:Series|S)?|Q[\s\-]*(?:Series)?|QP)[\s\-_]*\d{2,4}(?:\s*\/\s*\d{2,4})?[A-Za-z]?)\b/i);
+        if (modelMatch) {
+          foundModel = modelMatch[1].replace(/\s+/g, ' ').trim();
         }
       }
 
-      var modelMatch = clean.match(/\b((?:N[\s\-]*(?:Series|S)?|Q[\s\-]*(?:Series)?|QP)[\s\-_]*\d{2,4}[A-Za-z]?)\b/i);
-      if (modelMatch) {
-        foundModel = modelMatch[1].replace(/\s+/g, ' ').trim();
-        document.getElementById('machineModel').value = foundModel;
+      if (!foundIu) {
+        var cleanHeaderOnly = clean.split(stopRe)[0] || clean;
+        var iuMatch = cleanHeaderOnly.match(/\b((?:QP|A[\'’\-]?[A-Za-z]?|[BC])[\s\-_]*\d{3,4}(?:\s*\/\s*\d{3,4})?[A-Za-z]?)\b/i);
+        if (iuMatch) {
+          foundIu = iuMatch[1].replace(/\s+/g, ' ').replace('’', "'").trim();
+        }
       }
 
-      var iuMatch = clean.match(/\b((?:A[\'’]?[A-Za-z]?|[BC])[\s\-_]*\d{3,4}[A-Za-z]?)\b/i);
-      if (iuMatch) {
-        foundIu = iuMatch[1].replace(/\s+/g, '').replace('’', "'").trim();
-        document.getElementById('machineIU').value = foundIu;
-      }
+      if (foundSo) document.getElementById('shopOrder').value = foundSo;
+      if (foundModel) document.getElementById('machineModel').value = foundModel;
+      if (foundIu) document.getElementById('machineIU').value = foundIu;
 
       if (resultBox) {
         resultBox.innerHTML = '🎯 <b>Tag Detected:</b> S.O: <b>' + (foundSo || 'Not found') + '</b> | Model: <b>' + (foundModel || 'N/A') + '</b> | IU: <b>' + (foundIu || 'N/A') + '</b>';
@@ -1832,14 +1858,14 @@
           img.onload = function() {
             try {
               var canvas = document.createElement('canvas');
-              canvas.width = outWidth * 2;
-              canvas.height = outHeight * 2;
+              canvas.width = Math.round(outWidth * 1.5);
+              canvas.height = Math.round(outHeight * 1.5);
               var ctx = canvas.getContext('2d');
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               URL.revokeObjectURL(url);
-              resolve(canvas.toDataURL('image/png', 0.95));
+              resolve(canvas.toDataURL('image/jpeg', 0.90));
             } catch (e) {
               URL.revokeObjectURL(url);
               resolve(null);
@@ -1867,7 +1893,7 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, temp.width, temp.height);
         ctx.drawImage(c, 0, 0);
-        return temp.toDataURL('image/png', 0.95);
+        return temp.toDataURL('image/jpeg', 0.90);
       } catch (e) {
         return null;
       }
@@ -1921,7 +1947,7 @@
         var imgElec = canvasToPng('electricalCellChart');
 
         var jsPDF = window.jspdf.jsPDF;
-        var doc = new jsPDF('p', 'mm', 'a4');
+        var doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4', compress: true });
         var pageW = 210;
 
         // Executive Header Banner
@@ -1995,8 +2021,8 @@
         doc.text('3D Category-Wise Lost Hours', 15, chartY + 5);
         doc.text('3D Lost Hours Share (%)', 12 + boxW + 7, chartY + 5);
 
-        if (img3dBar) doc.addImage(img3dBar, 'PNG', 13.5, chartY + 7, boxW - 3, boxH - 9);
-        if (img3dPie) doc.addImage(img3dPie, 'PNG', 12 + boxW + 5.5, chartY + 7, boxW - 3, boxH - 9);
+        if (img3dBar) doc.addImage(img3dBar, 'JPEG', 13.5, chartY + 7, boxW - 3, boxH - 9);
+        if (img3dPie) doc.addImage(img3dPie, 'JPEG', 12 + boxW + 5.5, chartY + 7, boxW - 3, boxH - 9);
 
         // Executive Category-Wise Color-Coded Table
         doc.setFont('helvetica', 'bold');
@@ -2060,8 +2086,8 @@
         doc.setTextColor(180, 83, 9);
         doc.text('Electrical Cell (Defects & Lost Hrs)', 12 + boxW + 7, 27);
 
-        if (imgAsm) doc.addImage(imgAsm, 'PNG', 14, 29, boxW - 4, 48);
-        if (imgElec) doc.addImage(imgElec, 'PNG', 12 + boxW + 6, 29, boxW - 4, 48);
+        if (imgAsm) doc.addImage(imgAsm, 'JPEG', 14, 29, boxW - 4, 48);
+        if (imgElec) doc.addImage(imgElec, 'JPEG', 12 + boxW + 6, 29, boxW - 4, 48);
 
         // Top Open / Recent Logs Table
         doc.setTextColor(15, 23, 42);
