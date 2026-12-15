@@ -1,7 +1,7 @@
 {
   "name": "Run-Off Inspection Tracker",
   "short_name": "Run-Off App",
-  "description": "Milacron Run-Off Inspection Defect Logging & Live Management Tracker",
+  "description": "Run-Off Inspection System - Defect Logging & Live Management Tracker",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
