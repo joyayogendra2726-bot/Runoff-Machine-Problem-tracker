@@ -1858,14 +1858,14 @@
           img.onload = function() {
             try {
               var canvas = document.createElement('canvas');
-              canvas.width = Math.round(outWidth * 1.5);
-              canvas.height = Math.round(outHeight * 1.5);
+              canvas.width = Math.round(outWidth * 2.5);
+              canvas.height = Math.round(outHeight * 2.5);
               var ctx = canvas.getContext('2d');
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, canvas.width, canvas.height);
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               URL.revokeObjectURL(url);
-              resolve(canvas.toDataURL('image/jpeg', 0.90));
+              resolve(canvas.toDataURL('image/png'));
             } catch (e) {
               URL.revokeObjectURL(url);
               resolve(null);
@@ -1893,7 +1893,7 @@
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, temp.width, temp.height);
         ctx.drawImage(c, 0, 0);
-        return temp.toDataURL('image/jpeg', 0.90);
+        return temp.toDataURL('image/png');
       } catch (e) {
         return null;
       }
@@ -2021,8 +2021,8 @@
         doc.text('3D Category-Wise Lost Hours', 15, chartY + 5);
         doc.text('3D Lost Hours Share (%)', 12 + boxW + 7, chartY + 5);
 
-        if (img3dBar) doc.addImage(img3dBar, 'JPEG', 13.5, chartY + 7, boxW - 3, boxH - 9);
-        if (img3dPie) doc.addImage(img3dPie, 'JPEG', 12 + boxW + 5.5, chartY + 7, boxW - 3, boxH - 9);
+        if (img3dBar) doc.addImage(img3dBar, 'PNG', 13.5, chartY + 7, boxW - 3, boxH - 9);
+        if (img3dPie) doc.addImage(img3dPie, 'PNG', 12 + boxW + 5.5, chartY + 7, boxW - 3, boxH - 9);
 
         // Executive Category-Wise Color-Coded Table
         doc.setFont('helvetica', 'bold');
@@ -2086,8 +2086,8 @@
         doc.setTextColor(180, 83, 9);
         doc.text('Electrical Cell (Defects & Lost Hrs)', 12 + boxW + 7, 27);
 
-        if (imgAsm) doc.addImage(imgAsm, 'JPEG', 14, 29, boxW - 4, 48);
-        if (imgElec) doc.addImage(imgElec, 'JPEG', 12 + boxW + 6, 29, boxW - 4, 48);
+        if (imgAsm) doc.addImage(imgAsm, 'PNG', 14, 29, boxW - 4, 48);
+        if (imgElec) doc.addImage(imgElec, 'PNG', 12 + boxW + 6, 29, boxW - 4, 48);
 
         // Top Open / Recent Logs Table
         doc.setTextColor(15, 23, 42);
