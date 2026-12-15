@@ -1720,7 +1720,7 @@
           '</tr>' +
           '<tr bgcolor="#f1f5f9">' +
             '<td colspan="2" bgcolor="#f1f5f9" style="background-color: #f1f5f9; padding: 9px 18px; text-align: center; font-size: 11px; color: #475569; font-weight: 600; border-top: 1px solid #cbd5e1;">' +
-              '<font color="#475569">Milacron Run-Off Inspection System • Ahmedabad Plant</font>' +
+              '<font color="#475569">Run-Off Inspection System</font>' +
             '</td>' +
           '</tr>' +
         '</table>' +
@@ -1753,8 +1753,8 @@
           statusBox.classList.remove('hidden');
 
           setTimeout(function() {
-            var composeUrl = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(to) + '&cc=' + encodeURIComponent(cc) + '&subject=' + encodeURIComponent(subject);
-            window.open(composeUrl, '_blank');
+            var mailtoUrl = 'mailto:' + encodeURIComponent(to) + '?cc=' + encodeURIComponent(cc) + '&subject=' + encodeURIComponent(subject);
+            window.location.href = mailtoUrl;
           }, 400);
         }).catch(function() {
           fallbackClipboardCopy(html, to, cc, subject);
@@ -1778,8 +1778,8 @@
       statusBox.classList.remove('hidden');
 
       setTimeout(function() {
-        var composeUrl = 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(to) + '&cc=' + encodeURIComponent(cc) + '&subject=' + encodeURIComponent(subject);
-        window.open(composeUrl, '_blank');
+        var mailtoUrl = 'mailto:' + encodeURIComponent(to) + '?cc=' + encodeURIComponent(cc) + '&subject=' + encodeURIComponent(subject);
+            window.location.href = mailtoUrl;
       }, 400);
     }
 
@@ -2125,7 +2125,7 @@
           doc.setPage(p);
           doc.setFontSize(7.5);
           doc.setTextColor(100, 116, 139);
-          doc.text('Milacron Run-Off Inspection Tracker • Management Presentation Report', 12, 290);
+          doc.text('Run-Off Inspection System • Management Presentation Report', 12, 290);
           doc.text('Page ' + p + ' of ' + totalPages, pageW - 12, 290, { align: 'right' });
         }
 
