@@ -733,16 +733,16 @@
     };
 
     var DEPT_INFO = {
-      'Assembly workmanship': { dept: 'Assembly Cell', to: 'assembly.lead@milacron.com', bg: '#eff6ff', text: '#1e40af', border: '#3b82f6' },
-      'Assembly delay': { dept: 'Assembly Cell', to: 'assembly.lead@milacron.com', bg: '#eff6ff', text: '#1e40af', border: '#3b82f6' },
-      'Part shortage': { dept: 'Assembly Cell', to: 'assembly.lead@milacron.com', bg: '#fef3c7', text: '#92400e', border: '#f59e0b' },
-      'Hydraulic workmanship': { dept: 'Assembly Cell', to: 'assembly.lead@milacron.com', bg: '#e0f2fe', text: '#0369a1', border: '#0284c7' },
-      'Paint Quality': { dept: 'Paint Cell', to: 'paint.quality@milacron.com', bg: '#ffedd5', text: '#c2410c', border: '#f97316' },
-      'Part Quality': { dept: 'Quality (QA)', to: 'qa.runoff@milacron.com', bg: '#d1fae5', text: '#065f46', border: '#10b981' },
-      'Electrical workmanship': { dept: 'Electrical Cell', to: 'electrical.lead@milacron.com', bg: '#fef9c3', text: '#854d0e', border: '#eab308' },
-      'Design': { dept: 'R&D / Design Eng', to: 'design.eng@milacron.com', bg: '#e0e7ff', text: '#3730a3', border: '#6366f1' },
-      'Development': { dept: 'Development Team', to: 'dev.eng@milacron.com', bg: '#cffafe', text: '#155e75', border: '#06b6d4' },
-      'Sales delay': { dept: 'Sales & Marketing', to: 'sales.ops@milacron.com', bg: '#ede9fe', text: '#5b21b6', border: '#8b5cf6' }
+      'Assembly workmanship': { dept: 'Assembly Cell', bg: '#eff6ff', text: '#1e40af', border: '#3b82f6' },
+      'Assembly delay': { dept: 'Assembly Cell', bg: '#eff6ff', text: '#1e40af', border: '#3b82f6' },
+      'Part shortage': { dept: 'Assembly Cell', bg: '#fef3c7', text: '#92400e', border: '#f59e0b' },
+      'Hydraulic workmanship': { dept: 'Assembly Cell', bg: '#e0f2fe', text: '#0369a1', border: '#0284c7' },
+      'Paint Quality': { dept: 'Paint Cell', bg: '#ffedd5', text: '#c2410c', border: '#f97316' },
+      'Part Quality': { dept: 'Quality (QA)', bg: '#d1fae5', text: '#065f46', border: '#10b981' },
+      'Electrical workmanship': { dept: 'Electrical Cell', bg: '#fef9c3', text: '#854d0e', border: '#eab308' },
+      'Design': { dept: 'R&D / Design Eng', bg: '#e0e7ff', text: '#3730a3', border: '#6366f1' },
+      'Development': { dept: 'Development Team', bg: '#cffafe', text: '#155e75', border: '#06b6d4' },
+      'Sales delay': { dept: 'Sales & Marketing', bg: '#ede9fe', text: '#5b21b6', border: '#8b5cf6' }
     };
 
     var CAT_STYLES = {
@@ -1760,9 +1760,8 @@
       saveModalLostHoursToSheet();
       var html = generateEmailTableHtml(currentModalItem);
       var cat = currentModalItem.category || 'Part shortage';
-      var deptMeta = DEPT_INFO[cat] || { dept: 'Assembly Cell', to: 'assembly.lead@milacron.com' };
-      var to = deptMeta.to || '';
-      var cc = 'joyayogendra2726@gmail.com';
+      var to = '';
+      var cc = '';
       var subCat = (currentModalItem.subCategory || '').trim();
       var catLabel = subCat ? (cat + ' - ' + subCat) : cat;
       var subject = '🚨 Run-Off Inspection Defect - S.O. ' + (currentModalItem.shopOrder || '') + ' (' + (currentModalItem.model || '') + ' - ' + catLabel + ')';
@@ -1779,7 +1778,7 @@
           statusBox.classList.remove('hidden');
 
           setTimeout(function() {
-            var mailtoUrl = 'mailto:' + encodeURIComponent(to) + '?cc=' + encodeURIComponent(cc) + '&subject=' + encodeURIComponent(subject);
+            var mailtoUrl = 'mailto:?subject=' + encodeURIComponent(subject);
             window.location.href = mailtoUrl;
           }, 400);
         }).catch(function() {
@@ -1804,7 +1803,7 @@
       statusBox.classList.remove('hidden');
 
       setTimeout(function() {
-        var mailtoUrl = 'mailto:' + encodeURIComponent(to) + '?cc=' + encodeURIComponent(cc) + '&subject=' + encodeURIComponent(subject);
+        var mailtoUrl = 'mailto:?subject=' + encodeURIComponent(subject);
             window.location.href = mailtoUrl;
       }, 400);
     }
