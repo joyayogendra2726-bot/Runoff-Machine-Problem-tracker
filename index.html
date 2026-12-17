@@ -1761,7 +1761,7 @@
       var html = generateEmailTableHtml(currentModalItem);
       var cat = currentModalItem.category || 'Part shortage';
       var to = '';
-      var cc = '';
+      var cc = 'RunoffTeam@milacron.onmicrosoft.com';
       var subCat = (currentModalItem.subCategory || '').trim();
       var catLabel = subCat ? (cat + ' - ' + subCat) : cat;
       var subject = '🚨 Run-Off Inspection Defect - S.O. ' + (currentModalItem.shopOrder || '') + ' (' + (currentModalItem.model || '') + ' - ' + catLabel + ')';
