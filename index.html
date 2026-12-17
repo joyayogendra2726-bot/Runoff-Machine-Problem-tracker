@@ -1778,7 +1778,11 @@
           statusBox.classList.remove('hidden');
 
           setTimeout(function() {
-            var mailtoUrl = 'mailto:?subject=' + encodeURIComponent(subject);
+            var mailParams = [];
+            if (cc) mailParams.push('cc=' + encodeURIComponent(cc).replace(/%2C/g, ',').replace(/%3B/g, ';'));
+            if (subject) mailParams.push('subject=' + encodeURIComponent(subject));
+            var mailToPart = to ? encodeURIComponent(to).replace(/%2C/g, ',').replace(/%3B/g, ';') : '';
+            var mailtoUrl = 'mailto:' + mailToPart + (mailParams.length ? '?' + mailParams.join('&') : '');
             window.location.href = mailtoUrl;
           }, 400);
         }).catch(function() {
@@ -1803,7 +1807,11 @@
       statusBox.classList.remove('hidden');
 
       setTimeout(function() {
-        var mailtoUrl = 'mailto:?subject=' + encodeURIComponent(subject);
+            var mailParams = [];
+            if (cc) mailParams.push('cc=' + encodeURIComponent(cc).replace(/%2C/g, ',').replace(/%3B/g, ';'));
+            if (subject) mailParams.push('subject=' + encodeURIComponent(subject));
+            var mailToPart = to ? encodeURIComponent(to).replace(/%2C/g, ',').replace(/%3B/g, ';') : '';
+            var mailtoUrl = 'mailto:' + mailToPart + (mailParams.length ? '?' + mailParams.join('&') : '');
             window.location.href = mailtoUrl;
       }, 400);
     }
