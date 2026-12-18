@@ -703,9 +703,8 @@
     };
 
     var ASSEMBLY_SUBCATEGORIES = [
-      'Assembly cell line cell',
-      'Assembly cell Clamp cell',
-      'Assembly cell Injection cell'
+      'Assembly workmanship Highbay',
+      'Assembly workmanship Newbay'
     ];
 
     var ELECTRICAL_SUBCATEGORIES = [
@@ -713,11 +712,12 @@
       'Electrical cell KEPL',
       'Electrical cell Automat',
       'Electrical cell Master',
-      'Electrical cell Gyatri',
-      'Electrical cell Lubi'
+      'Electrical cell Gayatri',
+      'Electrical cell Lubi',
+      'Electrical cell Impulse'
     ];
 
-    var ASSEMBLY_CATS = ['Assembly workmanship', 'Assembly delay', 'Part shortage', 'Hydraulic workmanship'];
+    var ASSEMBLY_CATS = ['Assembly workmanship', 'Assembly delay', 'Part shortage'];
 
     var currentFilterStatus = 'ALL';
     var currentFilterCategory = 'ALL';
@@ -745,6 +745,119 @@
       'Sales delay': { dept: 'Sales & Marketing', bg: '#ede9fe', text: '#5b21b6', border: '#8b5cf6' }
     };
 
+
+    // === EXACT DEPARTMENT & CELL-WISE DEFAULT OUTLOOK TO / CC ROUTING ===
+    var DEFAULT_GROUP_CC = 'RunoffTeam@milacron.onmicrosoft.com';
+    var ASSEMBLY_DEFAULT_CC = [
+      'ListofFMIAssembly@milacron.com',
+      'Nikhil_B_Yagnik@milacron.com',
+      'Hemant_D_Paliwal@milacron.com',
+      'Atul_N_Bhansali@milacron.com',
+      'Kalpesh_C_Dhanani@milacron.com',
+      'RunoffTeam@milacron.onmicrosoft.com'
+    ].join(',');
+
+    var ELECTRICAL_DEFAULT_TO = [
+      'Chirag_R_Patel@milacron.com',
+      'Kathan_Panchal@milacron.com',
+      'Malav_S_Thakkar@milacron.com',
+      'Nikul_H_Bhatt@milacron.com'
+    ].join(',');
+
+    var ELECTRICAL_DEFAULT_CC = [
+      'RunoffTeam@milacron.onmicrosoft.com',
+      'nausheen_shaikh@milacron.com',
+      'Nikhil_B_Yagnik@milacron.com',
+      'Hemant_D_Paliwal@milacron.com',
+      'Atul_N_Bhansali@milacron.com',
+      'Kalpesh_C_Dhanani@milacron.com'
+    ].join(',');
+
+    var PART_QUALITY_TO = [
+      'Nikul_H_Bhatt@milacron.com',
+      'Jignesh_K_Mistry@milacron.com',
+      'Amit_L_Darji@milacron.com',
+      'VijayKumar_K_Patel@milacron.com',
+      'Yashrajsingh_Jhala@milacron.com'
+    ].join(',');
+
+    var PART_QUALITY_CC = [
+      'Nikhil_B_Yagnik@milacron.com',
+      'Hemant_D_Paliwal@milacron.com',
+      'Atul_N_Bhansali@milacron.com',
+      'Kalpesh_C_Dhanani@milacron.com',
+      'RunoffTeam@milacron.onmicrosoft.com'
+    ].join(',');
+
+    var HYDRAULIC_TO = [
+      'Sanjay_N_Patel@milacron.com',
+      'Parth_Panchal@milacron.com'
+    ].join(',');
+
+    var SUBCAT_MAIL_MAP = {
+      'assembly cell injection cell': {
+        to: 'pramitkumar_patel@milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      },
+      'assembly cell clamp cell': {
+        to: 'Kuldeep_H_Vala@milacron.com,Mayur_R_Modi@milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      },
+      'assembly cell line cell': {
+        to: 'Upendra_M_Raval@milacron.com,Parimal_Trivedi@Milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      },
+      'assembly cell newbay': {
+        to: 'abhik_patel@milacron.com,Kamlesh_Paralkar@milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      },
+      'assembly workmanship newbay': {
+        to: 'abhik_patel@milacron.com,Kamlesh_Paralkar@milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      },
+      'assembly cell highbay': {
+        to: 'Ronak_K_Patel@milacron.com,Kaushik_M_Nagar@milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      },
+      'assembly workmanship highbay': {
+        to: 'Ronak_K_Patel@milacron.com,Kaushik_M_Nagar@milacron.com',
+        cc: ASSEMBLY_DEFAULT_CC
+      }
+    };
+
+    function getMailRecipients(cat, subCat) {
+      var cNorm = String(cat || '').trim().toLowerCase();
+      var sNorm = String(subCat || '').trim().toLowerCase();
+
+      // 1) Electrical workmanship (all Electrical cell sub-categories)
+      if (cNorm === 'electrical workmanship' || sNorm.indexOf('electrical cell') === 0) {
+        return { to: ELECTRICAL_DEFAULT_TO, cc: ELECTRICAL_DEFAULT_CC };
+      }
+
+      // 2) Hydraulic workmanship (only hydraulic workmanship)
+      if (cNorm === 'hydraulic workmanship') {
+        return { to: HYDRAULIC_TO, cc: ASSEMBLY_DEFAULT_CC };
+      }
+
+      // 3) Part Quality
+      if (cNorm === 'part quality') {
+        return { to: PART_QUALITY_TO, cc: PART_QUALITY_CC };
+      }
+
+      // 4) Assembly sub-category exact match (Injection, Clamp, Line, Newbay, Highbay)
+      if (sNorm && SUBCAT_MAIL_MAP[sNorm]) {
+        return SUBCAT_MAIL_MAP[sNorm];
+      }
+
+      // 5) Other Assembly categories fallback
+      if (cNorm === 'assembly workmanship' || cNorm === 'assembly delay' || cNorm === 'part shortage') {
+        return { to: '', cc: ASSEMBLY_DEFAULT_CC };
+      }
+
+      // 6) Remaining categories (Paint Quality, Design, Development, Sales delay)
+      return { to: '', cc: DEFAULT_GROUP_CC };
+    }
+
     var CAT_STYLES = {
       'Assembly workmanship': { class: 'cat-badge-assembly-workmanship', bg: '#ffe4e6', text: '#9f1239', border: '#f43f5e' },
       'Assembly delay': { class: 'cat-badge-assembly-delay', bg: '#dbeafe', text: '#1e40af', border: '#3b82f6' },
@@ -759,15 +872,15 @@
     };
 
     var SUBCAT_STYLES = {
-      'Assembly cell line cell': { bg: '#dbeafe', text: '#1e40af', border: '#3b82f6' },
-      'Assembly cell Clamp cell': { bg: '#e0e7ff', text: '#3730a3', border: '#6366f1' },
-      'Assembly cell Injection cell': { bg: '#cffafe', text: '#155e75', border: '#06b6d4' },
+      'Assembly workmanship Highbay': { bg: '#dbeafe', text: '#1e40af', border: '#3b82f6' },
+      'Assembly workmanship Newbay': { bg: '#e0e7ff', text: '#3730a3', border: '#6366f1' },
       'Electrical cell Bhagyoday': { bg: '#fef3c7', text: '#92400e', border: '#f59e0b' },
       'Electrical cell KEPL': { bg: '#ffedd5', text: '#c2410c', border: '#f97316' },
       'Electrical cell Automat': { bg: '#ede9fe', text: '#5b21b6', border: '#8b5cf6' },
       'Electrical cell Master': { bg: '#fae8ff', text: '#86198f', border: '#d946ef' },
-      'Electrical cell Gyatri': { bg: '#d1fae5', text: '#065f46', border: '#10b981' },
-      'Electrical cell Lubi': { bg: '#e0f2fe', text: '#0369a1', border: '#0284c7' }
+      'Electrical cell Gayatri': { bg: '#d1fae5', text: '#065f46', border: '#10b981' },
+      'Electrical cell Lubi': { bg: '#e0f2fe', text: '#0369a1', border: '#0284c7' },
+      'Electrical cell Impulse': { bg: '#ffe4e6', text: '#9f1239', border: '#f43f5e' }
     };
 
     window.onload = function() {
@@ -1760,9 +1873,10 @@
       saveModalLostHoursToSheet();
       var html = generateEmailTableHtml(currentModalItem);
       var cat = currentModalItem.category || 'Part shortage';
-      var to = '';
-      var cc = 'RunoffTeam@milacron.onmicrosoft.com';
       var subCat = (currentModalItem.subCategory || '').trim();
+      var recip = getMailRecipients(cat, subCat);
+      var to = recip.to || '';
+      var cc = recip.cc || DEFAULT_GROUP_CC;
       var catLabel = subCat ? (cat + ' - ' + subCat) : cat;
       var subject = '🚨 Run-Off Inspection Defect - S.O. ' + (currentModalItem.shopOrder || '') + ' (' + (currentModalItem.model || '') + ' - ' + catLabel + ')';
       var statusBox = document.getElementById('modalStatus');
@@ -2486,7 +2600,7 @@
       chartInstances.asmCell = new Chart(document.getElementById('assemblyCellChart'), {
         type: 'bar',
         data: {
-          labels: ASSEMBLY_SUBCATEGORIES.map(function(s) { return s.replace('Assembly cell ', ''); }),
+          labels: ASSEMBLY_SUBCATEGORIES.map(function(s) { return s.replace('Assembly workmanship ', ''); }),
           datasets: [
             {
               label: 'Defects',
