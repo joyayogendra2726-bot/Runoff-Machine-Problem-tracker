@@ -1,4 +1,4 @@
-const CACHE_NAME = 'runoff-tracker-v1.0.11';
+const CACHE_NAME = 'runoff-tracker-v1.0.14';
 const APP_SHELL = [
   './',
   './index.html',
